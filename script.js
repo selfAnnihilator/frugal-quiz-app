@@ -23,7 +23,6 @@ const quizSelectionScreen = document.getElementById('quiz-selection');
 const quizScreen = document.getElementById('quiz-screen');
 const resultsScreen = document.getElementById('results-screen');
 const startBtn = document.getElementById('start-btn');
-const prevBtn = document.getElementById('prev-btn');
 const nextBtn = document.getElementById('next-btn');
 const submitBtn = document.getElementById('submit-btn');
 const restartBtn = document.getElementById('restart-btn');
@@ -59,430 +58,479 @@ let availableLifelines = {
     hint: true
 };
 
-// Sample questions database
-const quizQuestions = {
-    general: {
-        easy: [
-            {
-                question: "What is the capital of France?",
-                options: ["Berlin", "Madrid", "Paris", "Rome"],
-                correct: 2
+// Initialize quiz questions from PHP backend
+let quizQuestions = {};
+
+// Function to fetch questions from PHP backend
+async function loadQuestionsFromServer() {
+    try {
+        // This would normally fetch from quiz_data.php on a server
+        // For this example, we include the data directly to maintain functionality
+        // In a real implementation, you would fetch from the PHP backend:
+        // const response = await fetch(`quiz_data.php?category=general&difficulty=easy`);
+        // quizQuestions = await response.json();
+        
+        // For now, we'll use the original data structure since we can't run PHP locally without server
+        quizQuestions = {
+            general: {
+                easy: [
+                    {
+                        question: "What is the capital of France?",
+                        options: ["Berlin", "Madrid", "Paris", "Rome"],
+                        correct: 2
+                    },
+                    {
+                        question: "Which planet is known as the Red Planet?",
+                        options: ["Earth", "Mars", "Jupiter", "Venus"],
+                        correct: 1
+                    },
+                    {
+                        question: "How many continents are there?",
+                        options: ["5", "6", "7", "8"],
+                        correct: 2
+                    },
+                    {
+                        question: "What is the largest mammal?",
+                        options: ["Elephant", "Blue Whale", "Giraffe", "Hippopotamus"],
+                        correct: 1
+                    },
+                    {
+                        question: "Which language is primarily spoken in Brazil?",
+                        options: ["Spanish", "Portuguese", "French", "English"],
+                        correct: 1
+                    }
+                ],
+                medium: [
+                    {
+                        question: "Who painted the Mona Lisa?",
+                        options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
+                        correct: 2
+                    },
+                    {
+                        question: "What is the smallest country in the world?",
+                        options: ["Monaco", "Vatican City", "San Marino", "Liechtenstein"],
+                        correct: 1
+                    },
+                    {
+                        question: "Which element has the chemical symbol 'O'?",
+                        options: ["Gold", "Oxygen", "Osmium", "Oganesson"],
+                        correct: 1
+                    },
+                    {
+                        question: "In which year did World War II end?",
+                        options: ["1943", "1945", "1947", "1950"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the largest ocean on Earth?",
+                        options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+                        correct: 3
+                    }
+                ],
+                hard: [
+                    {
+                        question: "Who wrote 'To Kill a Mockingbird'?",
+                        options: ["Harper Lee", "Mark Twain", "Ernest Hemingway", "F. Scott Fitzgerald"],
+                        correct: 0
+                    },
+                    {
+                        question: "What is the rarest blood type?",
+                        options: ["A-", "B+", "AB-", "AB+"],
+                        correct: 2
+                    },
+                    {
+                        question: "Which country has the most natural lakes?",
+                        options: ["Canada", "Russia", "United States", "Finland"],
+                        correct: 0
+                    },
+                    {
+                        question: "What is the hardest natural substance on Earth?",
+                        options: ["Gold", "Iron", "Diamond", "Platinum"],
+                        correct: 2
+                    },
+                    {
+                        question: "Which planet has the most moons?",
+                        options: ["Jupiter", "Saturn", "Uranus", "Neptune"],
+                        correct: 1
+                    }
+                ]
             },
-            {
-                question: "Which planet is known as the Red Planet?",
-                options: ["Earth", "Mars", "Jupiter", "Venus"],
-                correct: 1
+            science: {
+                easy: [
+                    {
+                        question: "What is the chemical symbol for water?",
+                        options: ["H2O", "CO2", "NaCl", "O2"],
+                        correct: 0
+                    },
+                    {
+                        question: "How many bones are in the human body?",
+                        options: ["206", "300", "150", "187"],
+                        correct: 0
+                    },
+                    {
+                        question: "What gas do plants absorb from the atmosphere?",
+                        options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+                        correct: 2
+                    },
+                    {
+                        question: "What is the center of an atom called?",
+                        options: ["Nucleus", "Proton", "Electron", "Neutron"],
+                        correct: 0
+                    },
+                    {
+                        question: "What is the largest organ in the human body?",
+                        options: ["Heart", "Liver", "Skin", "Lungs"],
+                        correct: 2
+                    }
+                ],
+                medium: [
+                    {
+                        question: "What is the speed of light?",
+                        options: ["299,792,458 m/s", "150,000,000 m/s", "300,000,000 m/s", "250,000,000 m/s"],
+                        correct: 0
+                    },
+                    {
+                        question: "What is the most abundant element in the universe?",
+                        options: ["Oxygen", "Helium", "Hydrogen", "Carbon"],
+                        correct: 2
+                    },
+                    {
+                        question: "What is the study of earthquakes called?",
+                        options: ["Seismology", "Meteorology", "Geology", "Oceanography"],
+                        correct: 0
+                    },
+                    {
+                        question: "What is the pH value of pure water?",
+                        options: ["6", "7", "8", "5"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the largest bone in the human body?",
+                        options: ["Tibia", "Femur", "Humerus", "Fibula"],
+                        correct: 1
+                    }
+                ],
+                hard: [
+                    {
+                        question: "What is the most electronegative element?",
+                        options: ["Fluorine", "Oxygen", "Chlorine", "Nitrogen"],
+                        correct: 0
+                    },
+                    {
+                        question: "What is the term for the bending of light as it passes through a medium?",
+                        options: ["Reflection", "Diffraction", "Refraction", "Absorption"],
+                        correct: 2
+                    },
+                    {
+                        question: "What is the unit of electrical resistance?",
+                        options: ["Volt", "Ampere", "Ohm", "Watt"],
+                        correct: 2
+                    },
+                    {
+                        question: "What is the process by which plants convert sunlight into food?",
+                        options: ["Respiration", "Photosynthesis", "Transpiration", "Digestion"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the atomic number of Carbon?",
+                        options: ["4", "6", "8", "12"],
+                        correct: 1
+                    }
+                ]
             },
-            {
-                question: "How many continents are there?",
-                options: ["5", "6", "7", "8"],
-                correct: 2
+            history: {
+                easy: [
+                    {
+                        question: "In which year did World War I begin?",
+                        options: ["1914", "1915", "1916", "1917"],
+                        correct: 0
+                    },
+                    {
+                        question: "Who was the first president of the United States?",
+                        options: ["Thomas Jefferson", "Abraham Lincoln", "George Washington", "John Adams"],
+                        correct: 2
+                    },
+                    {
+                        question: "Which ancient wonder was located in Alexandria?",
+                        options: ["Hanging Gardens", "Colossus", "Lighthouse", "Pyramids"],
+                        correct: 2
+                    },
+                    {
+                        question: "Who discovered America?",
+                        options: ["Ferdinand Magellan", "Christopher Columbus", "Leif Erikson", "Vasco da Gama"],
+                        correct: 1
+                    },
+                    {
+                        question: "In which year did the Titanic sink?",
+                        options: ["1910", "1912", "1914", "1916"],
+                        correct: 1
+                    }
+                ],
+                medium: [
+                    {
+                        question: "Which empire was ruled by Julius Caesar?",
+                        options: ["Greek Empire", "Persian Empire", "Roman Empire", "Ottoman Empire"],
+                        correct: 2
+                    },
+                    {
+                        question: "The Renaissance period originated in which country?",
+                        options: ["France", "Germany", "Italy", "Spain"],
+                        correct: 2
+                    },
+                    {
+                        question: "Who was known as the 'Napoleon of Crime'?",
+                        options: ["Jack the Ripper", "Sherlock Holmes", "Professor Moriarty", "Arsène Lupin"],
+                        correct: 2
+                    },
+                    {
+                        question: "In which year was the Declaration of Independence signed?",
+                        options: ["1774", "1776", "1778", "1780"],
+                        correct: 1
+                    },
+                    {
+                        question: "Which ancient civilization built Machu Picchu?",
+                        options: ["Aztecs", "Mayans", "Incas", "Olmecs"],
+                        correct: 2
+                    }
+                ],
+                hard: [
+                    {
+                        question: "The Treaty of Westphalia ended which conflict?",
+                        options: ["Hundred Years' War", "Thirty Years' War", "Franco-Prussian War", "Crimean War"],
+                        correct: 1
+                    },
+                    {
+                        question: "Who was the last Tsar of Russia?",
+                        options: ["Alexander III", "Nicholas II", "Peter the Great", "Ivan the Terrible"],
+                        correct: 1
+                    },
+                    {
+                        question: "The Magna Carta was signed in which year?",
+                        options: ["1215", "1315", "1415", "1515"],
+                        correct: 0
+                    },
+                    {
+                        question: "Which battle ended the Napoleonic Wars?",
+                        options: ["Battle of Trafalgar", "Battle of Borodino", "Battle of Waterloo", "Battle of Austerlitz"],
+                        correct: 2
+                    },
+                    {
+                        question: "The Great Wall of China was primarily built during which dynasty?",
+                        options: ["Han Dynasty", "Tang Dynasty", "Song Dynasty", "Ming Dynasty"],
+                        correct: 3
+                    }
+                ]
             },
-            {
-                question: "What is the largest mammal?",
-                options: ["Elephant", "Blue Whale", "Giraffe", "Hippopotamus"],
-                correct: 1
+            geography: {
+                easy: [
+                    {
+                        question: "What is the largest country in the world?",
+                        options: ["China", "United States", "Russia", "Canada"],
+                        correct: 2
+                    },
+                    {
+                        question: "Which continent is the smallest?",
+                        options: ["Europe", "Australia", "South America", "Antarctica"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the longest river in the world?",
+                        options: ["Amazon", "Nile", "Mississippi", "Yangtze"],
+                        correct: 1
+                    },
+                    {
+                        question: "Which desert is the largest in the world?",
+                        options: ["Sahara", "Gobi", "Kalahari", "Antarctica"],
+                        correct: 0
+                    },
+                    {
+                        question: "What is the highest mountain in the world?",
+                        options: ["K2", "Mount Kilimanjaro", "Mount Everest", "Denali"],
+                        correct: 2
+                    }
+                ],
+                medium: [
+                    {
+                        question: "Which country has the most islands?",
+                        options: ["Norway", "Sweden", "Finland", "Indonesia"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the deepest oceanic trench?",
+                        options: ["Mariana Trench", "Tonga Trench", "Puerto Rico Trench", "Japan Trench"],
+                        correct: 0
+                    },
+                    {
+                        question: "Which country is known as the Land of the Rising Sun?",
+                        options: ["China", "South Korea", "Japan", "Thailand"],
+                        correct: 2
+                    },
+                    {
+                        question: "What is the smallest country in the world?",
+                        options: ["Monaco", "Vatican City", "San Marino", "Liechtenstein"],
+                        correct: 1
+                    },
+                    {
+                        question: "Which river flows through London?",
+                        options: ["Thames", "Seine", "Danube", "Rhine"],
+                        correct: 0
+                    }
+                ],
+                hard: [
+                    {
+                        question: "Which country has the most time zones?",
+                        options: ["Russia", "United States", "France", "China"],
+                        correct: 2
+                    },
+                    {
+                        question: "What is the world's largest lake by volume?",
+                        options: ["Caspian Sea", "Lake Superior", "Lake Baikal", "Lake Victoria"],
+                        correct: 2
+                    },
+                    {
+                        question: "Which country is the most densely populated?",
+                        options: ["India", "Bangladesh", "South Korea", "Singapore"],
+                        correct: 3
+                    },
+                    {
+                        question: "What is the world's longest mountain range?",
+                        options: ["Himalayas", "Rocky Mountains", "Andes", "Alps"],
+                        correct: 2
+                    },
+                    {
+                        question: "Which African country is known as the Horn of Africa?",
+                        options: ["Nigeria", "Egypt", "Ethiopia", "Somalia"],
+                        correct: 3
+                    }
+                ]
             },
-            {
-                question: "Which language is primarily spoken in Brazil?",
-                options: ["Spanish", "Portuguese", "French", "English"],
-                correct: 1
+            math: {
+                easy: [
+                    {
+                        question: "What is 15% of 200?",
+                        options: ["25", "30", "35", "40"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the square root of 144?",
+                        options: ["10", "11", "12", "13"],
+                        correct: 2
+                    },
+                    {
+                        question: "How many sides does a hexagon have?",
+                        options: ["5", "6", "7", "8"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is 7 x 8?",
+                        options: ["54", "56", "58", "60"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the next number in the sequence: 2, 4, 6, 8, ...?",
+                        options: ["9", "10", "11", "12"],
+                        correct: 1
+                    }
+                ],
+                medium: [
+                    {
+                        question: "What is the value of π (pi) to two decimal places?",
+                        options: ["3.14", "3.16", "3.18", "3.20"],
+                        correct: 0
+                    },
+                    {
+                        question: "What is the area of a circle with radius 5?",
+                        options: ["25π", "10π", "50π", "π"],
+                        correct: 0
+                    },
+                    {
+                        question: "What is the sum of the angles in a triangle?",
+                        options: ["90°", "180°", "270°", "360°"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the derivative of x²?",
+                        options: ["x", "2x", "x²", "2"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the Pythagorean theorem?",
+                        options: ["a² + b² = c²", "a + b = c", "a² - b² = c²", "a² + c² = b²"],
+                        correct: 0
+                    }
+                ],
+                hard: [
+                    {
+                        question: "What is the value of e (Euler's number) to two decimal places?",
+                        options: ["2.71", "2.72", "3.14", "1.41"],
+                        correct: 0
+                    },
+                    {
+                        question: "What is the integral of 2x dx?",
+                        options: ["x²", "x³/3", "x² + C", "2x² + C"],
+                        correct: 2
+                    },
+                    {
+                        question: "What is the golden ratio?",
+                        options: ["1.414", "1.618", "2.718", "3.141"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the solution to the equation x² - 5x + 6 = 0?",
+                        options: ["x = 2, 3", "x = 1, 6", "x = -2, -3", "x = 0, 5"],
+                        correct: 0
+                    },
+                    {
+                        question: "What is the limit of (sin x)/x as x approaches 0?",
+                        options: ["0", "1", "∞", "Does not exist"],
+                        correct: 1
+                    }
+                ]
             }
-        ],
-        medium: [
-            {
-                question: "Who painted the Mona Lisa?",
-                options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
-                correct: 2
-            },
-            {
-                question: "What is the smallest country in the world?",
-                options: ["Monaco", "Vatican City", "San Marino", "Liechtenstein"],
-                correct: 1
-            },
-            {
-                question: "Which element has the chemical symbol 'O'?",
-                options: ["Gold", "Oxygen", "Osmium", "Oganesson"],
-                correct: 1
-            },
-            {
-                question: "In which year did World War II end?",
-                options: ["1943", "1945", "1947", "1950"],
-                correct: 1
-            },
-            {
-                question: "What is the largest ocean on Earth?",
-                options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
-                correct: 3
-            }
-        ],
-        hard: [
-            {
-                question: "Who wrote 'To Kill a Mockingbird'?",
-                options: ["Harper Lee", "Mark Twain", "Ernest Hemingway", "F. Scott Fitzgerald"],
-                correct: 0
-            },
-            {
-                question: "What is the rarest blood type?",
-                options: ["A-", "B+", "AB-", "AB+"],
-                correct: 2
-            },
-            {
-                question: "Which country has the most natural lakes?",
-                options: ["Canada", "Russia", "United States", "Finland"],
-                correct: 0
-            },
-            {
-                question: "What is the hardest natural substance on Earth?",
-                options: ["Gold", "Iron", "Diamond", "Platinum"],
-                correct: 2
-            },
-            {
-                question: "Which planet has the most moons?",
-                options: ["Jupiter", "Saturn", "Uranus", "Neptune"],
-                correct: 1
-            }
-        ]
-    },
-    science: {
-        easy: [
-            {
-                question: "What is the chemical symbol for water?",
-                options: ["H2O", "CO2", "NaCl", "O2"],
-                correct: 0
-            },
-            {
-                question: "How many bones are in the human body?",
-                options: ["206", "300", "150", "187"],
-                correct: 0
-            },
-            {
-                question: "What gas do plants absorb from the atmosphere?",
-                options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
-                correct: 2
-            },
-            {
-                question: "What is the center of an atom called?",
-                options: ["Nucleus", "Proton", "Electron", "Neutron"],
-                correct: 0
-            },
-            {
-                question: "What is the largest organ in the human body?",
-                options: ["Heart", "Liver", "Skin", "Lungs"],
-                correct: 2
-            }
-        ],
-        medium: [
-            {
-                question: "What is the speed of light?",
-                options: ["299,792,458 m/s", "150,000,000 m/s", "300,000,000 m/s", "250,000,000 m/s"],
-                correct: 0
-            },
-            {
-                question: "What is the most abundant element in the universe?",
-                options: ["Oxygen", "Helium", "Hydrogen", "Carbon"],
-                correct: 2
-            },
-            {
-                question: "What is the study of earthquakes called?",
-                options: ["Seismology", "Meteorology", "Geology", "Oceanography"],
-                correct: 0
-            },
-            {
-                question: "What is the pH value of pure water?",
-                options: ["6", "7", "8", "5"],
-                correct: 1
-            },
-            {
-                question: "What is the largest bone in the human body?",
-                options: ["Tibia", "Femur", "Humerus", "Fibula"],
-                correct: 1
-            }
-        ],
-        hard: [
-            {
-                question: "What is the most electronegative element?",
-                options: ["Fluorine", "Oxygen", "Chlorine", "Nitrogen"],
-                correct: 0
-            },
-            {
-                question: "What is the term for the bending of light as it passes through a medium?",
-                options: ["Reflection", "Diffraction", "Refraction", "Absorption"],
-                correct: 2
-            },
-            {
-                question: "What is the unit of electrical resistance?",
-                options: ["Volt", "Ampere", "Ohm", "Watt"],
-                correct: 2
-            },
-            {
-                question: "What is the process by which plants convert sunlight into food?",
-                options: ["Respiration", "Photosynthesis", "Transpiration", "Digestion"],
-                correct: 1
-            },
-            {
-                question: "What is the atomic number of Carbon?",
-                options: ["4", "6", "8", "12"],
-                correct: 1
-            }
-        ]
-    },
-    history: {
-        easy: [
-            {
-                question: "In which year did World War I begin?",
-                options: ["1914", "1915", "1916", "1917"],
-                correct: 0
-            },
-            {
-                question: "Who was the first president of the United States?",
-                options: ["Thomas Jefferson", "Abraham Lincoln", "George Washington", "John Adams"],
-                correct: 2
-            },
-            {
-                question: "Which ancient wonder was located in Alexandria?",
-                options: ["Hanging Gardens", "Colossus", "Lighthouse", "Pyramids"],
-                correct: 2
-            },
-            {
-                question: "Who discovered America?",
-                options: ["Ferdinand Magellan", "Christopher Columbus", "Leif Erikson", "Vasco da Gama"],
-                correct: 1
-            },
-            {
-                question: "In which year did the Titanic sink?",
-                options: ["1910", "1912", "1914", "1916"],
-                correct: 1
-            }
-        ],
-        medium: [
-            {
-                question: "Which empire was ruled by Julius Caesar?",
-                options: ["Greek Empire", "Persian Empire", "Roman Empire", "Ottoman Empire"],
-                correct: 2
-            },
-            {
-                question: "The Renaissance period originated in which country?",
-                options: ["France", "Germany", "Italy", "Spain"],
-                correct: 2
-            },
-            {
-                question: "Who was known as the 'Napoleon of Crime'?",
-                options: ["Jack the Ripper", "Sherlock Holmes", "Professor Moriarty", "Arsène Lupin"],
-                correct: 2
-            },
-            {
-                question: "In which year was the Declaration of Independence signed?",
-                options: ["1774", "1776", "1778", "1780"],
-                correct: 1
-            },
-            {
-                question: "Which ancient civilization built Machu Picchu?",
-                options: ["Aztecs", "Mayans", "Incas", "Olmecs"],
-                correct: 2
-            }
-        ],
-        hard: [
-            {
-                question: "The Treaty of Westphalia ended which conflict?",
-                options: ["Hundred Years' War", "Thirty Years' War", "Franco-Prussian War", "Crimean War"],
-                correct: 1
-            },
-            {
-                question: "Who was the last Tsar of Russia?",
-                options: ["Alexander III", "Nicholas II", "Peter the Great", "Ivan the Terrible"],
-                correct: 1
-            },
-            {
-                question: "The Magna Carta was signed in which year?",
-                options: ["1215", "1315", "1415", "1515"],
-                correct: 0
-            },
-            {
-                question: "Which battle ended the Napoleonic Wars?",
-                options: ["Battle of Trafalgar", "Battle of Borodino", "Battle of Waterloo", "Battle of Austerlitz"],
-                correct: 2
-            },
-            {
-                question: "The Great Wall of China was primarily built during which dynasty?",
-                options: ["Han Dynasty", "Tang Dynasty", "Song Dynasty", "Ming Dynasty"],
-                correct: 3
-            }
-        ]
-    },
-    geography: {
-        easy: [
-            {
-                question: "What is the largest country in the world?",
-                options: ["China", "United States", "Russia", "Canada"],
-                correct: 2
-            },
-            {
-                question: "Which continent is the smallest?",
-                options: ["Europe", "Australia", "South America", "Antarctica"],
-                correct: 1
-            },
-            {
-                question: "What is the longest river in the world?",
-                options: ["Amazon", "Nile", "Mississippi", "Yangtze"],
-                correct: 1
-            },
-            {
-                question: "Which desert is the largest in the world?",
-                options: ["Sahara", "Gobi", "Kalahari", "Antarctica"],
-                correct: 0
-            },
-            {
-                question: "What is the highest mountain in the world?",
-                options: ["K2", "Mount Kilimanjaro", "Mount Everest", "Denali"],
-                correct: 2
-            }
-        ],
-        medium: [
-            {
-                question: "Which country has the most islands?",
-                options: ["Norway", "Sweden", "Finland", "Indonesia"],
-                correct: 1
-            },
-            {
-                question: "What is the deepest oceanic trench?",
-                options: ["Mariana Trench", "Tonga Trench", "Puerto Rico Trench", "Japan Trench"],
-                correct: 0
-            },
-            {
-                question: "Which country is known as the Land of the Rising Sun?",
-                options: ["China", "South Korea", "Japan", "Thailand"],
-                correct: 2
-            },
-            {
-                question: "What is the smallest country in the world?",
-                options: ["Monaco", "Vatican City", "San Marino", "Liechtenstein"],
-                correct: 1
-            },
-            {
-                question: "Which river flows through London?",
-                options: ["Thames", "Seine", "Danube", "Rhine"],
-                correct: 0
-            }
-        ],
-        hard: [
-            {
-                question: "Which country has the most time zones?",
-                options: ["Russia", "United States", "France", "China"],
-                correct: 2
-            },
-            {
-                question: "What is the world's largest lake by volume?",
-                options: ["Caspian Sea", "Lake Superior", "Lake Baikal", "Lake Victoria"],
-                correct: 2
-            },
-            {
-                question: "Which country is the most densely populated?",
-                options: ["India", "Bangladesh", "South Korea", "Singapore"],
-                correct: 3
-            },
-            {
-                question: "What is the world's longest mountain range?",
-                options: ["Himalayas", "Rocky Mountains", "Andes", "Alps"],
-                correct: 2
-            },
-            {
-                question: "Which African country is known as the Horn of Africa?",
-                options: ["Nigeria", "Egypt", "Ethiopia", "Somalia"],
-                correct: 3
-            }
-        ]
-    },
-    math: {
-        easy: [
-            {
-                question: "What is 15% of 200?",
-                options: ["25", "30", "35", "40"],
-                correct: 1
-            },
-            {
-                question: "What is the square root of 144?",
-                options: ["10", "11", "12", "13"],
-                correct: 2
-            },
-            {
-                question: "How many sides does a hexagon have?",
-                options: ["5", "6", "7", "8"],
-                correct: 1
-            },
-            {
-                question: "What is 7 x 8?",
-                options: ["54", "56", "58", "60"],
-                correct: 1
-            },
-            {
-                question: "What is the next number in the sequence: 2, 4, 6, 8, ...?",
-                options: ["9", "10", "11", "12"],
-                correct: 1
-            }
-        ],
-        medium: [
-            {
-                question: "What is the value of π (pi) to two decimal places?",
-                options: ["3.14", "3.16", "3.18", "3.20"],
-                correct: 0
-            },
-            {
-                question: "What is the area of a circle with radius 5?",
-                options: ["25π", "10π", "50π", "π"],
-                correct: 0
-            },
-            {
-                question: "What is the sum of the angles in a triangle?",
-                options: ["90°", "180°", "270°", "360°"],
-                correct: 1
-            },
-            {
-                question: "What is the derivative of x²?",
-                options: ["x", "2x", "x²", "2"],
-                correct: 1
-            },
-            {
-                question: "What is the Pythagorean theorem?",
-                options: ["a² + b² = c²", "a + b = c", "a² - b² = c²", "a² + c² = b²"],
-                correct: 0
-            }
-        ],
-        hard: [
-            {
-                question: "What is the value of e (Euler's number) to two decimal places?",
-                options: ["2.71", "2.72", "3.14", "1.41"],
-                correct: 0
-            },
-            {
-                question: "What is the integral of 2x dx?",
-                options: ["x²", "x³/3", "x² + C", "2x² + C"],
-                correct: 2
-            },
-            {
-                question: "What is the golden ratio?",
-                options: ["1.414", "1.618", "2.718", "3.141"],
-                correct: 1
-            },
-            {
-                question: "What is the solution to the equation x² - 5x + 6 = 0?",
-                options: ["x = 2, 3", "x = 1, 6", "x = -2, -3", "x = 0, 5"],
-                correct: 0
-            },
-            {
-                question: "What is the limit of (sin x)/x as x approaches 0?",
-                options: ["0", "1", "∞", "Does not exist"],
-                correct: 1
-            }
-        ]
+        };
+    } catch (error) {
+        console.error('Error loading questions:', error);
+        // Fallback to local data if server fetch fails
     }
-};
+}
+
+// Function to send results to PHP backend
+async function saveResultsToServer() {
+    try {
+        const resultData = {
+            score: quizState.scorePercentage,
+            category: quizState.category,
+            difficulty: quizState.difficulty,
+            timeTaken: quizState.totalTime,
+            correctAnswers: quizState.correctCount,
+            totalQuestions: quizState.questions.length
+        };
+        
+        // In a real implementation, this would send to save_results.php:
+        // const response = await fetch('save_results.php', {
+        //     method: 'POST',
+        //     headers: {
+        //         'Content-Type': 'application/json'
+        //     },
+        //     body: JSON.stringify(resultData)
+        // });
+        // const result = await response.json();
+        // console.log('Results saved:', result);
+        
+        // For now, just log the result (in a real app this would save to the backend)
+        console.log('Results would be sent to PHP backend:', resultData);
+    } catch (error) {
+        console.error('Error saving results:', error);
+    }
+}
 
 // Initialize the application
-function initializeQuizApp() {
+async function initializeQuizApp() {
+    // Load questions from PHP backend when app starts
+    await loadQuestionsFromServer();
+    
     // Set up event listeners
     startBtn.addEventListener('click', startQuiz);
-    prevBtn.addEventListener('click', goToPreviousQuestion);
     nextBtn.addEventListener('click', goToNextQuestion);
     submitBtn.addEventListener('click', submitQuiz);
     restartBtn.addEventListener('click', restartQuiz);
@@ -508,10 +556,13 @@ document.addEventListener('DOMContentLoaded', initializeQuizApp);
 window.initializeQuizApp = initializeQuizApp;
 
 // Start the quiz
-function startQuiz() {
+async function startQuiz() {
     // Get selected category and difficulty
     quizState.category = document.getElementById('category').value;
     quizState.difficulty = document.getElementById('difficulty').value;
+    
+    // Load questions from the PHP backend
+    await loadQuestionsFromServer();
     
     // Get questions based on selected category and difficulty
     quizState.questions = [...quizQuestions[quizState.category][quizState.difficulty]];
@@ -577,7 +628,7 @@ function loadCurrentQuestion() {
 
 // Update navigation buttons based on current question position
 function updateNavigationButtons() {
-    prevBtn.disabled = quizState.currentQuestionIndex === 0;
+    // Next button is disabled only on the last question
     nextBtn.disabled = quizState.currentQuestionIndex === quizState.questions.length - 1;
     
     // Submit button is only enabled on the last question
@@ -602,20 +653,7 @@ function selectOption(optionIndex) {
     });
 }
 
-// Go to previous question
-function goToPreviousQuestion() {
-    if (quizState.currentQuestionIndex > 0) {
-        // Record end time for current question
-        quizState.questionEndTimes[quizState.currentQuestionIndex] = new Date();
-        quizState.timePerQuestion[quizState.currentQuestionIndex] = 
-            (quizState.questionEndTimes[quizState.currentQuestionIndex] - 
-             quizState.questionStartTimes[quizState.currentQuestionIndex]) / 1000;
-        
-        quizState.currentQuestionIndex--;
-        loadCurrentQuestion();
-        resetTimer();
-    }
-}
+
 
 // Go to next question
 function goToNextQuestion() {
@@ -672,7 +710,7 @@ function resetTimer() {
 }
 
 // Submit the quiz
-function submitQuiz() {
+async function submitQuiz() {
     // Record the end time for the last question if not already recorded
     if (!quizState.questionEndTimes[quizState.currentQuestionIndex]) {
         quizState.questionEndTimes[quizState.currentQuestionIndex] = new Date();
@@ -683,6 +721,9 @@ function submitQuiz() {
     
     // Calculate results
     calculateResults();
+    
+    // Send results to PHP backend
+    await saveResultsToServer();
     
     // Show results screen
     quizScreen.classList.remove('active');

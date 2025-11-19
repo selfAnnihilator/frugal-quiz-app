@@ -128,6 +128,13 @@ button {
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
 #start-btn, #restart-btn {
     background: linear-gradient(to bottom, #3498db 0%, #2980b9 100%);
     color: white;
@@ -308,13 +315,14 @@ button {
     padding: 12px 16px;
 }
 
-#prev-btn {
-    background: linear-gradient(to bottom, #95a5a6 0%, #7f8c8d 100%);
+#next-btn {
+    background: linear-gradient(to bottom, #2ecc71 0%, #27ae60 100%);
     color: white;
+    min-width: 180px;
 }
 
-#prev-btn:hover {
-    background: linear-gradient(to bottom, #7f8c8d 0%, #6d7d8d 100%);
+#next-btn:hover {
+    background: linear-gradient(to bottom, #27ae60 0%, #219653 100%);
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0,0,0,0.15);
 }
