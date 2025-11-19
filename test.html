@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Application Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <h1>Quiz Application Functionality Test</h1>
+    
+    <div class="test-section">
+        <h2>JavaScript Functionality Tests</h2>
+        <button onclick="testQuizState()">Test Quiz State Initialization</button>
+        <button onclick="testDomElements()">Test DOM Elements</button>
+        <button onclick="testTimerFunction()">Test Timer Function</button>
+        <button onclick="testQuestionLoading()">Test Question Loading</button>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <div id="testResults"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Application Features</h2>
+        <p>Current Status:</p>
+        <ul>
+            <li>Categories available: <span id="categoriesCount">Checking...</span></li>
+            <li>Total questions: <span id="totalQuestions">Checking...</span></li>
+            <li>Difficulty levels per category: <span id="difficultyLevels">Checking...</span></li>
+        </ul>
+    </div>
+    
+    <div class="test-section">
+        <h2>Manual Test Instructions</h2>
+        <ol>
+            <li>Verify the application loads correctly in your browser</li>
+            <li>Check the styling appears professional</li>
+            <li>Select a category and difficulty</li>
+            <li>Start the quiz and verify questions display correctly</li>
+            <li>Verify the timer works (30 seconds per question)</li>
+            <li>Test navigation between questions</li>
+            <li>Complete quiz and check results page</li>
+            <li>Verify results analysis with charts</li>
+        </ol>
+    </div>
+
+    <!-- Include the main quiz script -->
+    <!-- Load the main quiz HTML to get the DOM elements -->
+    <div id="quiz-selection" class="screen active" style="display:none;">
+        <div class="selection-container">
+            <div class="label-group">
+                <label for="category">Category:</label>
+                <select id="category">
+                    <option value="general">General Knowledge</option>
+                    <option value="science">Science</option>
+                    <option value="history">History</option>
+                    <option value="geography">Geography</option>
+                    <option value="math">Mathematics</option>
+                </select>
+            </div>
+            
+            <div class="label-group">
+                <label for="difficulty">Difficulty:</label>
+                <select id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            
+            <button id="start-btn">Start Quiz</button>
+        </div>
+    </div>
+    
+    <div id="quiz-screen" class="screen" style="display:none;">
+        <div class="quiz-header">
+            <div class="timer">Time: <span id="timer">30</span>s</div>
+            <div class="progress">Question <span id="current-question">1</span> of <span id="total-questions">10</span></div>
+        </div>
+        
+        <div class="quiz-content">
+            <h3 id="question-text">Question will appear here</h3>
+            
+            <div class="options">
+                <button class="option-btn" data-option="0"></button>
+                <button class="option-btn" data-option="1"></button>
+                <button class="option-btn" data-option="2"></button>
+                <button class="option-btn" data-option="3"></button>
+            </div>
+            
+            <div class="navigation">
+                <button id="prev-btn">Previous</button>
+                <button id="next-btn">Next</button>
+                <button id="submit-btn">Submit Quiz</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="results-screen" class="screen" style="display:none;">
+        <h2>Quiz Results</h2>
+        <div id="results-content">
+            <div class="summary">
+                <h3>Summary</h3>
+                <p>Correct Answers: <span id="correct-answers">0</span></p>
+                <p>Incorrect Answers: <span id="incorrect-answers">0</span></p>
+                <p>Score: <span id="score-percentage">0</span>%</p>
+                <p>Total Time: <span id="total-time">0</span> seconds</p>
+            </div>
+            
+            <div class="detailed-results">
+                <h3>Detailed Analysis</h3>
+                <div id="chart-container">
+                    <canvas id="results-chart"></canvas>
+                </div>
+                <div id="question-analysis"></div>
+            </div>
+        </div>
+        <button id="restart-btn">Restart Quiz</button>
+    </div>
+
+    <script>
+        // Load the quiz app script to test functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Directly include the script content
+            const script = document.createElement('script');
+            script.src = 'script.js';
+            document.head.appendChild(script);
+            
+            script.onload = function() {
+                updateFeatureCounts();
+                // Initialize the app after script loads
+                if (window.initializeQuizApp) {
+                    setTimeout(window.initializeQuizApp, 100);
+                }
+            };
+        });
+        
+        function updateFeatureCounts() {
+            // Wait a bit for the script to load completely
+            setTimeout(() => {
+                if (typeof quizQuestions !== 'undefined') {
+                    const categories = Object.keys(quizQuestions);
+                    document.getElementById('categoriesCount').textContent = categories.length;
+                    
+                    let totalQuestions = 0;
+                    let difficultyLevels = 0;
+                    for (const category in quizQuestions) {
+                        const difficulties = Object.keys(quizQuestions[category]);
+                        difficultyLevels += difficulties.length;
+                        for (const difficulty of difficulties) {
+                            totalQuestions += quizQuestions[category][difficulty].length;
+                        }
+                    }
+                    document.getElementById('totalQuestions').textContent = totalQuestions;
+                    document.getElementById('difficultyLevels').textContent = difficultyLevels / categories.length;
+                } else {
+                    document.getElementById('categoriesCount').textContent = 'Error loading script';
+                    document.getElementById('totalQuestions').textContent = 'Error';
+                    document.getElementById('difficultyLevels').textContent = 'Error';
+                }
+            }, 500);
+        }
+        
+        function testQuizState() {
+            const resultsDiv = document.getElementById('testResults');
+            let html = '<div class="result success">Quiz State Test Results:</div>';
+            
+            try {
+                if (typeof quizState !== 'undefined') {
+                    html += '<div class="result success">✓ Quiz State object is initialized</div>';
+                    html += `<div class="result success">✓ Default question index: ${quizState.currentQuestionIndex}</div>`;
+                    html += `<div class="result success">✓ Default selected answers length: ${quizState.selectedAnswers.length}</div>`;
+                } else {
+                    html += '<div class="result error">✗ Quiz State object is not defined</div>';
+                }
+            } catch (e) {
+                html += `<div class="result error">✗ Error: ${e.message}</div>`;
+            }
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        function testDomElements() {
+            const resultsDiv = document.getElementById('testResults');
+            let html = '<div class="result success">DOM Elements Test Results:</div>';
+            
+            try {
+                // Wait for DOM to be ready and elements to be accessible
+                setTimeout(() => {
+                    // Re-get the elements after ensuring they're loaded
+                    const elementsToTest = [
+                        {name: 'quizSelectionScreen', element: document.getElementById('quiz-selection')},
+                        {name: 'quizScreen', element: document.getElementById('quiz-screen')},
+                        {name: 'resultsScreen', element: document.getElementById('results-screen')},
+                        {name: 'startBtn', element: document.getElementById('start-btn')},
+                        {name: 'prevBtn', element: document.getElementById('prev-btn')},
+                        {name: 'nextBtn', element: document.getElementById('next-btn')},
+                        {name: 'submitBtn', element: document.getElementById('submit-btn')},
+                        {name: 'restartBtn', element: document.getElementById('restart-btn')},
+                        {name: 'timerElement', element: document.getElementById('timer')},
+                        {name: 'questionTextElement', element: document.getElementById('question-text')}
+                    ];
+                    
+                    let allFound = true;
+                    for (const item of elementsToTest) {
+                        if (item.element) {
+                            html += `<div class="result success">✓ ${item.name} found</div>`;
+                        } else {
+                            html += `<div class="result error">✗ ${item.name} not found</div>`;
+                            allFound = false;
+                        }
+                    }
+                    
+                    if (allFound) {
+                        html += '<div class="result success">All DOM elements are accessible</div>';
+                    } else {
+                        html += '<div class="result error">Some DOM elements are missing</div>';
+                    }
+                    
+                    resultsDiv.innerHTML = html;
+                }, 200); // Wait 200ms to ensure elements are loaded
+                
+            } catch (e) {
+                html += `<div class="result error">✗ Error: ${e.message}</div>`;
+            }
+        }
+        
+        function testTimerFunction() {
+            const resultsDiv = document.getElementById('testResults');
+            let html = '<div class="result success">Timer Function Test Results:</div>';
+            
+            try {
+                if (typeof startTimer === 'function') {
+                    html += '<div class="result success">✓ startTimer function is defined</div>';
+                } else {
+                    html += '<div class="result error">✗ startTimer function is not defined</div>';
+                }
+                
+                if (typeof resetTimer === 'function') {
+                    html += '<div class="result success">✓ resetTimer function is defined</div>';
+                } else {
+                    html += '<div class="result error">✗ resetTimer function is not defined</div>';
+                }
+                
+                if (typeof timeLeft !== 'undefined') {
+                    html += `<div class="result success">✓ timeLeft variable exists with value: ${timeLeft}</div>`;
+                } else {
+                    html += '<div class="result error">✗ timeLeft variable does not exist</div>';
+                }
+                
+                if (typeof timerInterval !== 'undefined') {
+                    html += '<div class="result success">✓ timerInterval variable is defined</div>';
+                } else {
+                    html += '<div class="result error">✗ timerInterval variable does not exist</div>';
+                }
+            } catch (e) {
+                html += `<div class="result error">✗ Error: ${e.message}</div>`;
+            }
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        function testQuestionLoading() {
+            const resultsDiv = document.getElementById('testResults');
+            let html = '<div class="result success">Question Loading Test Results:</div>';
+            
+            try {
+                if (typeof quizQuestions !== 'undefined') {
+                    const categories = Object.keys(quizQuestions);
+                    if (categories.length > 0) {
+                        html += `<div class="result success">✓ Question database loaded with ${categories.length} categories</div>`;
+                        
+                        // Check first category
+                        const firstCategory = categories[0];
+                        const difficulties = Object.keys(quizQuestions[firstCategory]);
+                        html += `<div class="result success">✓ First category "${firstCategory}" has ${difficulties.length} difficulty levels</div>`;
+                        
+                        // Check first difficulty in first category
+                        const firstDifficulty = difficulties[0];
+                        const questions = quizQuestions[firstCategory][firstDifficulty];
+                        html += `<div class="result success">✓ "${firstCategory}-${firstDifficulty}" has ${questions.length} questions</div>`;
+                        
+                        // Check first question structure
+                        if (questions.length > 0) {
+                            const firstQuestion = questions[0];
+                            if (firstQuestion.question && firstQuestion.options && firstQuestion.correct !== undefined) {
+                                html += '<div class="result success">✓ Question structure is correct (question, options, correct answer)</div>';
+                            } else {
+                                html += '<div class="result error">✗ Question structure is incorrect</div>';
+                            }
+                        }
+                    } else {
+                        html += '<div class="result error">✗ Question database is empty</div>';
+                    }
+                } else {
+                    html += '<div class="result error">✗ Question database is not defined</div>';
+                }
+                
+                if (typeof loadCurrentQuestion === 'function') {
+                    html += '<div class="result success">✓ loadCurrentQuestion function is defined</div>';
+                } else {
+                    html += '<div class="result error">✗ loadCurrentQuestion function is not defined</div>';
+                }
+            } catch (e) {
+                html += `<div class="result error">✗ Error: ${e.message}</div>`;
+            }
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        function runAllTests() {
+            testQuizState();
+            
+            // Delay subsequent tests to allow state to be verified
+            setTimeout(() => {
+                testDomElements();
+            }, 100);
+            
+            setTimeout(() => {
+                testTimerFunction();
+            }, 300);
+            
+            setTimeout(() => {
+                testQuestionLoading();
+            }, 500);
+        }
+    </script>
+</body>
+</html>
